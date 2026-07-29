@@ -69,3 +69,82 @@ def test_chat_rejects_empty_message() -> None:
     )
 
     assert response.status_code == 422
+
+
+
+def test_chat_stores_conversation_history() -> None:
+    session_id = "history-test-001"
+    user_message = "My payment failed"
+
+    chat_response = client.post(
+        "/chat",
+        json={
+            "message": user_message,
+            "session_id": session_id,
+        },
+    )
+
+    assert chat_response.status_code == 200
+
+    history_response = client.get(
+        f"/sessions/{session_id}/history"
+    )
+
+    assert history_response.status_code == 200
+    assert history_response.json() == {
+        "session_id": session_id,
+        "messages": [
+            {
+                "role": "user",
+                "content": user_message,
+            },
+            {
+                "role": "assistant",
+                "content": chat_response.json()["reply"],
+            },
+        ],
+    }
+
+
+def test_unknown_session_has_empty_history() -> None:
+    response = client.get(
+        "/sessions/unknown-session/history"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "session_id": "unknown-session",
+        "messages": [],
+    }  
+def test_clear_conversation_history() -> None:
+    session_id = "clear-history-test"
+
+    chat_response = client.post(
+        "/chat",
+        json={
+            "message": "I need a refund",
+            "session_id": session_id,
+        },
+    )
+
+    assert chat_response.status_code == 200
+
+    delete_response = client.delete(
+        f"/sessions/{session_id}/history"
+    )
+
+    assert delete_response.status_code == 200
+    assert delete_response.json() == {
+        "message": "Conversation history cleared",
+        "session_id": session_id,
+    }
+
+    history_response = client.get(
+        f"/sessions/{session_id}/history"
+    )
+
+    assert history_response.status_code == 200
+    assert history_response.json() == {
+        "session_id": session_id,
+        "messages": [],
+    }      

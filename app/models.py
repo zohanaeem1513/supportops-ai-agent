@@ -1,5 +1,5 @@
 from enum import StrEnum
-
+from typing import Literal
 from pydantic import BaseModel, Field
 
 
@@ -18,5 +18,14 @@ class ChatResponse(BaseModel):
     reply: str
     session_id: str
     intent: SupportIntent
+
+class ConversationMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ConversationHistoryResponse(BaseModel):
+    session_id: str
+    messages: list[ConversationMessage]    
 
     
