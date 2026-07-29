@@ -1,5 +1,5 @@
 from app.agent.state import AgentState
-from app.intent_router import detect_intent
+from app.agent.intent_classifier import intent_classifier
 from app.models import SupportIntent
 
 
@@ -7,10 +7,9 @@ def classify_intent(
     state: AgentState,
 ) -> dict[str, SupportIntent]:
     message = state["message"]
-    detected_intent = detect_intent(message)
+    predicted_intent = intent_classifier.predict(message)
 
-    return {"intent": detected_intent}
-
+    return {"intent": predicted_intent}
 
 def billing_response(
     _state: AgentState,
