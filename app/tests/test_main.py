@@ -74,6 +74,7 @@ def test_chat_rejects_empty_message() -> None:
 
 def test_chat_stores_conversation_history() -> None:
     session_id = "history-test-001"
+    client.delete(f"/sessions/{session_id}/history")
     user_message = "My payment failed"
 
     chat_response = client.post(
