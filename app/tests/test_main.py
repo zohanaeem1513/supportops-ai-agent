@@ -24,10 +24,13 @@ def test_chat_general_intent() -> None:
 
     assert response.status_code == 200
     assert response.json() == {
-        "reply": "Your message was classified as general support.",
-        "session_id": "zoha-001",
-        "intent": "general",
-    }
+    "reply": (
+        "I identified this as a general request. "
+        "Please provide more details so I can assist you."
+    ),
+    "session_id": "zoha-001",
+    "intent": "general",
+}
 
 
 def test_chat_billing_intent() -> None:
