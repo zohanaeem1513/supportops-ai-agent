@@ -1,6 +1,9 @@
-from app.intent_router import detect_intent
 from fastapi import FastAPI
-from app.models import ChatRequest,ChatResponse
+
+from app.agent.graph import support_graph
+from app.agent.state import AgentState
+from app.models import ChatRequest, ChatResponse
+
 
 app = FastAPI(
     title="SupportOps AI Agent",
@@ -9,29 +12,34 @@ app = FastAPI(
 )
 
 
-@app.get("/") #home page
+@app.get("/")
 async def root() -> dict[str, str]:
     return {"message": "SupportOps AI Agent is running"}
 
 
-@app.get("/health") #health page
+@app.get("/health")
 async def health_check() -> dict[str, str]:
     return {"status": "healthy"}
-#Learn about decorators
 
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest) -> ChatResponse:
-    intent = detect_intent(request.message)
+    initial_state: AgentState = {
+        "message": request.message,
+        "session_id": request.session_id,
+        "intent": None,
+        "reply": "",
+    }
 
-    generated_reply = (
-        f"Your message was classified as {intent.value} support."
+    result = await support_graph.ainvoke(initial_state)
+
+    detected_intent = result["intent"]
+
+    if detected_intent is None:
+        raise RuntimeError("Graph completed without detecting an intent")
+
+    return ChatResponse(
+        reply=result["reply"],
+        session_id=result["session_id"],
+        intent=detected_intent,
     )
-
-    response = ChatResponse(
-        reply=generated_reply,
-        session_id=request.session_id,
-        intent=intent,
-    )
-
-    return response
