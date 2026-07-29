@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.agent.graph import support_graph
-from app.agent.memory import conversation_memory
+from app.agent.sqlite_memory import conversation_memory
 from app.agent.state import AgentState
 from app.models import (
     ChatRequest,
