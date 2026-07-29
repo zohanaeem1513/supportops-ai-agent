@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-
+from app.models import ChatRequest,ChatResponse
 
 app = FastAPI(
     title="SupportOps AI Agent",
@@ -17,3 +17,11 @@ async def root() -> dict[str, str]:
 async def health_check() -> dict[str, str]:
     return {"status": "healthy"}
 #Learn about decorators
+
+
+@app.post("/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest) -> ChatResponse:
+    return ChatResponse(
+        reply=f"You said: {request.message}",
+        session_id=request.session_id,
+    )
