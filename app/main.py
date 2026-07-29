@@ -1,3 +1,4 @@
+from app.intent_router import detect_intent
 from fastapi import FastAPI
 from app.models import ChatRequest,ChatResponse
 
@@ -21,7 +22,16 @@ async def health_check() -> dict[str, str]:
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest) -> ChatResponse:
-    return ChatResponse(
-        reply=f"You said: {request.message}",
-        session_id=request.session_id,
+    intent = detect_intent(request.message)
+
+    generated_reply = (
+        f"Your message was classified as {intent.value} support."
     )
+
+    response = ChatResponse(
+        reply=generated_reply,
+        session_id=request.session_id,
+        intent=intent,
+    )
+
+    return response

@@ -13,7 +13,7 @@ def test_health_check() -> None:
     assert response.json() == {"status": "healthy"}
 
 
-def test_chat_success() -> None:
+def test_chat_general_intent() -> None:
     response = client.post(
         "/chat",
         json={
@@ -24,9 +24,36 @@ def test_chat_success() -> None:
 
     assert response.status_code == 200
     assert response.json() == {
-        "reply": "You said: Hello SupportOps",
+        "reply": "Your message was classified as general support.",
         "session_id": "zoha-001",
+        "intent": "general",
     }
+
+
+def test_chat_billing_intent() -> None:
+    response = client.post(
+        "/chat",
+        json={
+            "message": "I need a refund for my payment",
+            "session_id": "zoha-002",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["intent"] == "billing"
+
+
+def test_chat_technical_intent() -> None:
+    response = client.post(
+        "/chat",
+        json={
+            "message": "I cannot login because of an error",
+            "session_id": "zoha-003",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["intent"] == "technical"
 
 
 def test_chat_rejects_empty_message() -> None:
@@ -34,7 +61,7 @@ def test_chat_rejects_empty_message() -> None:
         "/chat",
         json={
             "message": "",
-            "session_id": "zoha-001",
+            "session_id": "zoha-004",
         },
     )
 
