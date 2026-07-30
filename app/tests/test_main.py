@@ -225,4 +225,45 @@ def test_chat_creates_retrievable_ticket() -> None:
 
     assert ticket_response.status_code == 200
     assert ticket_response.json()["ticket_id"] == ticket_id
-    assert ticket_response.json()["status"] == "open"    
+    assert ticket_response.json()["status"] == "open"  
+
+
+
+def test_chat_uses_previous_message_context() -> None:
+    session_id = "context-aware-test"
+
+    client.delete(f"/sessions/{session_id}/history")
+
+    first_response = client.post(
+        "/chat",
+        json={
+            "message": "My card was charged twice",
+            "session_id": session_id,
+        },
+    )
+
+    assert first_response.status_code == 200
+    assert first_response.json()["intent"] == "billing"
+
+    follow_up_response = client.post(
+        "/chat",
+        json={
+            "message": "Can you help me resolve it?",
+            "session_id": session_id,
+        },
+    )
+
+    assert follow_up_response.status_code == 200
+
+    response_data = follow_up_response.json()
+
+    assert response_data["intent"] == "billing"
+    assert "charged twice" in response_data["reply"].lower()
+    assert "Source: SupportOps Billing Guide" in response_data["reply"]
+
+    history_response = client.get(
+        f"/sessions/{session_id}/history"
+    )
+
+    assert history_response.status_code == 200
+    assert len(history_response.json()["messages"]) == 4      
