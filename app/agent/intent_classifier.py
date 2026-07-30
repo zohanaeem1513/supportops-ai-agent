@@ -33,7 +33,21 @@ TRAINING_DATA: list[tuple[str, str]] = [
     ("Hi SupportOps", "general"),
     ("Hello, I need some information", "general"),
     ("Good morning", "general"),
+
+
+
+
+        # Ticket examples
+    ("Create a support ticket", "ticket"),
+    ("I want to open a ticket", "ticket"),
+    ("Please raise a ticket for this issue", "ticket"),
+    ("I need to report a problem", "ticket"),
+    ("Escalate my issue to the support team", "ticket"),
+    ("Connect me with a human support agent", "ticket"),
 ]
+
+
+
 
 
 class LocalIntentClassifier:

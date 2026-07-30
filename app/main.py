@@ -1,5 +1,5 @@
-from fastapi import FastAPI
-
+from fastapi import FastAPI, HTTPException, status
+from app.agent.ticket_store import ticket_store
 from app.agent.graph import support_graph
 from app.agent.sqlite_memory import conversation_memory
 from app.agent.state import AgentState
@@ -7,6 +7,8 @@ from app.models import (
     ChatRequest,
     ChatResponse,
     ConversationHistoryResponse,
+    TicketCreateRequest,
+    TicketResponse,
 )
 
 
@@ -83,3 +85,30 @@ async def chat(request: ChatRequest) -> ChatResponse:
         session_id=result["session_id"],
         intent=detected_intent,
     )
+@app.post(
+    "/tickets",
+    response_model=TicketResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_ticket(
+    request: TicketCreateRequest,
+) -> TicketResponse:
+    return ticket_store.create_ticket(request)
+
+
+@app.get(
+    "/tickets/{ticket_id}",
+    response_model=TicketResponse,
+)
+async def get_ticket(
+    ticket_id: str,
+) -> TicketResponse:
+    ticket = ticket_store.get_ticket(ticket_id)
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ticket not found",
+        )
+
+    return ticket
