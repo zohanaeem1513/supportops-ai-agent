@@ -13,6 +13,10 @@ from app.models import SupportIntent
             "Hello, can you tell me about your services?",
             SupportIntent.GENERAL,
         ),
+        (
+            "Please create a support ticket",
+            SupportIntent.TICKET,
+        ),
     ],
 )
 def test_intent_classifier(

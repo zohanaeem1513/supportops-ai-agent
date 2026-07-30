@@ -1,8 +1,8 @@
 from app.agent.intent_classifier import intent_classifier
 from app.agent.knowledge_retriever import knowledge_retriever
 from app.agent.state import AgentState
-from app.models import SupportIntent
-
+from app.models import SupportIntent, TicketCreateRequest
+from app.agent.ticket_store import ticket_store
 
 def classify_intent(
     state: AgentState,
@@ -73,3 +73,22 @@ def general_response(
             "Please provide more details so I can assist you."
         ),
     )
+
+def ticket_response(
+    state: AgentState,
+) -> dict[str, str]:
+    request = TicketCreateRequest(
+        session_id=state["session_id"],
+        subject=state["message"][:200],
+        description=state["message"],
+    )
+
+    ticket = ticket_store.create_ticket(request)
+
+    return {
+        "reply": (
+            f"Support ticket {ticket.ticket_id} was created. "
+            f"Priority: {ticket.priority.value}. "
+            f"Status: {ticket.status.value}."
+        )
+    }

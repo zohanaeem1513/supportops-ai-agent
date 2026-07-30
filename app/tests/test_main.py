@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-
+import re
 from app.main import app
 
 
@@ -146,3 +146,83 @@ def test_clear_conversation_history() -> None:
         "session_id": session_id,
         "messages": [],
     }      
+
+
+def test_create_and_get_ticket() -> None:
+    create_response = client.post(
+        "/tickets",
+        json={
+            "session_id": "ticket-session-1",
+            "subject": "Login problem",
+            "description": "I cannot access my account",
+            "priority": "high",
+        },
+    )
+
+    assert create_response.status_code == 201
+
+    created_ticket = create_response.json()
+
+    assert created_ticket["ticket_id"].startswith("TKT-")
+    assert created_ticket["status"] == "open"
+    assert created_ticket["priority"] == "high"
+
+    get_response = client.get(
+        f"/tickets/{created_ticket['ticket_id']}"
+    )
+
+    assert get_response.status_code == 200
+    assert get_response.json() == created_ticket
+
+
+def test_get_unknown_ticket_returns_404() -> None:
+    response = client.get("/tickets/TKT-DOES-NOT-EXIST")
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Ticket not found"
+    }
+
+
+def test_create_ticket_rejects_invalid_request() -> None:
+    response = client.post(
+        "/tickets",
+        json={
+            "session_id": "ticket-session-2",
+            "subject": "Hi",
+            "description": "Bad",
+        },
+    )
+
+    assert response.status_code == 422    
+
+
+def test_chat_creates_retrievable_ticket() -> None:
+    response = client.post(
+        "/chat",
+        json={
+            "message": "Please create a support ticket",
+            "session_id": "agent-ticket-session",
+        },
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert response_data["intent"] == "ticket"
+
+    ticket_match = re.search(
+        r"TKT-[A-F0-9]{8}",
+        response_data["reply"],
+    )
+
+    assert ticket_match is not None
+
+    ticket_id = ticket_match.group()
+
+    ticket_response = client.get(f"/tickets/{ticket_id}")
+
+    assert ticket_response.status_code == 200
+    assert ticket_response.json()["ticket_id"] == ticket_id
+    assert ticket_response.json()["status"] == "open"    

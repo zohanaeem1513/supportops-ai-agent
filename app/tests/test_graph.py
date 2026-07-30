@@ -34,3 +34,13 @@ def test_graph_routes_general_request() -> None:
 
     assert result["intent"] == SupportIntent.GENERAL
     assert "general" in result["reply"].lower()
+
+
+
+
+def test_graph_creates_support_ticket() -> None:
+    result = run_graph("Please create a support ticket")
+
+    assert result["intent"] == SupportIntent.TICKET
+    assert "Support ticket TKT-" in result["reply"]
+    assert "Status: open" in result["reply"]    
