@@ -3,14 +3,29 @@ from app.agent.knowledge_retriever import knowledge_retriever
 from app.agent.state import AgentState
 from app.models import SupportIntent, TicketCreateRequest
 from app.agent.ticket_store import ticket_store
+from app.agent.context import build_contextual_query
+from app.agent.sqlite_memory import conversation_memory
 
 def classify_intent(
     state: AgentState,
-) -> dict[str, SupportIntent]:
-    message = state["message"]
-    predicted_intent = intent_classifier.predict(message)
+) -> dict[str, SupportIntent | str]:
+    history = conversation_memory.get_messages(
+        state["session_id"]
+    )
 
-    return {"intent": predicted_intent}
+    contextual_query = build_contextual_query(
+        current_message=state["message"],
+        history=history,
+    )
+
+    predicted_intent = intent_classifier.predict(
+        contextual_query
+    )
+
+    return {
+        "intent": predicted_intent,
+        "contextual_query": contextual_query,
+    }
 
 
 def _build_knowledge_response(
@@ -19,7 +34,10 @@ def _build_knowledge_response(
     fallback_reply: str,
 ) -> dict[str, str]:
     results = knowledge_retriever.search(
-        query=state["message"],
+                query=state.get(
+            "contextual_query",
+            state["message"],
+        ),
         category=category.value,
     )
 

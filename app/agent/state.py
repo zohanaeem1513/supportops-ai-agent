@@ -1,4 +1,4 @@
-from typing import TypedDict
+from typing import  NotRequired, TypedDict
 
 from app.models import SupportIntent
 
@@ -8,3 +8,4 @@ class AgentState(TypedDict):
     session_id: str
     intent: SupportIntent | None
     reply: str
+    contextual_query: NotRequired[str]
