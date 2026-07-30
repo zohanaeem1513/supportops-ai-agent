@@ -25,7 +25,8 @@ def test_graph_routes_technical_request() -> None:
     result = run_graph("I cannot login because of an error")
 
     assert result["intent"] == SupportIntent.TECHNICAL
-    assert "technical" in result["reply"].lower()
+    assert "login fails" in result["reply"].lower()
+    assert "Source: SupportOps Login Guide" in result["reply"]
 
 
 def test_graph_routes_general_request() -> None:

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "billing-refund",
+    "category": "billing",
+    "title": "Refund policy",
+    "content": "Customers can request a refund within 14 days of a payment. Approved refunds normally take 5 to 10 business days to appear.",
+    "source": "SupportOps Billing Guide"
+  },
+  {
+    "id": "billing-duplicate-charge",
+    "category": "billing",
+    "title": "Duplicate charges",
+    "content": "If a customer is charged twice, they should provide the transaction dates and invoice number to the billing team for investigation.",
+    "source": "SupportOps Billing Guide"
+  },
+  {
+    "id": "billing-invoice",
+    "category": "billing",
+    "title": "Downloading invoices",
+    "content": "Invoices can be downloaded from the Billing section of the account dashboard.",
+    "source": "SupportOps Account Guide"
+  },
+  {
+    "id": "technical-password",
+    "category": "technical",
+    "title": "Resetting a password",
+    "content": "Use the Forgot Password option on the login page. The password reset link remains valid for 30 minutes.",
+    "source": "SupportOps Login Guide"
+  },
+  {
+    "id": "technical-login",
+    "category": "technical",
+    "title": "Login troubleshooting",
+    "content": "If login fails, confirm the email address, clear the browser cache and try resetting the password.",
+    "source": "SupportOps Login Guide"
+  },
+  {
+    "id": "technical-api",
+    "category": "technical",
+    "title": "API connection errors",
+    "content": "For API connection errors, verify the API URL, request format and network connection. Record the error code before contacting support.",
+    "source": "SupportOps API Guide"
+  },
+  {
+    "id": "general-hours",
+    "category": "general",
+    "title": "Support hours",
+    "content": "The support team is available Monday through Friday from 9 AM to 6 PM Pakistan Standard Time.",
+    "source": "SupportOps Service Guide"
+  },
+  {
+    "id": "general-contact",
+    "category": "general",
+    "title": "Contacting support",
+    "content": "Customers can contact the support team through the application help centre or by creating a support ticket.",
+    "source": "SupportOps Service Guide"
+  },
+  {
+    "id": "general-services",
+    "category": "general",
+    "title": "Support services",
+    "content": "SupportOps assists customers with billing questions, account access, technical errors and general product guidance.",
+    "source": "SupportOps Service Guide"
+  }
+]

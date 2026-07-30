@@ -23,15 +23,12 @@ def test_chat_general_intent() -> None:
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-    "reply": (
-        "I identified this as a general request. "
-        "Please provide more details so I can assist you."
-    ),
-    "session_id": "zoha-001",
-    "intent": "general",
-}
+    response_data = response.json()
 
+    assert response_data["session_id"] == "zoha-001"
+    assert response_data["intent"] == "general"
+    assert "SupportOps assists customers" in response_data["reply"]
+    assert "Source: SupportOps Service Guide" in response_data["reply"]
 
 def test_chat_billing_intent() -> None:
     response = client.post(
