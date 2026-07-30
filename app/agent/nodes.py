@@ -1,5 +1,6 @@
-from app.agent.state import AgentState
 from app.agent.intent_classifier import intent_classifier
+from app.agent.knowledge_retriever import knowledge_retriever
+from app.agent.state import AgentState
 from app.models import SupportIntent
 
 
@@ -11,39 +12,64 @@ def classify_intent(
 
     return {"intent": predicted_intent}
 
-def billing_response(
-    _state: AgentState,
+
+def _build_knowledge_response(
+    state: AgentState,
+    category: SupportIntent,
+    fallback_reply: str,
 ) -> dict[str, str]:
+    results = knowledge_retriever.search(
+        query=state["message"],
+        category=category.value,
+    )
+
+    if not results:
+        return {"reply": fallback_reply}
+
+    article = results[0]
+
     return {
         "reply": (
-            "I identified this as a billing request. "
-            "I can help with payments, invoices, charges, or refunds."
+            f"{article['content']}\n\n"
+            f"Source: {article['source']}"
         )
     }
+
+
+def billing_response(
+    state: AgentState,
+) -> dict[str, str]:
+    return _build_knowledge_response(
+        state=state,
+        category=SupportIntent.BILLING,
+        fallback_reply=(
+            "I identified this as a billing request. "
+            "I can help with payments, invoices, charges, or refunds."
+        ),
+    )
 
 
 def technical_response(
-    _state: AgentState,
+    state: AgentState,
 ) -> dict[str, str]:
-    return {
-        "reply": (
+    return _build_knowledge_response(
+        state=state,
+        category=SupportIntent.TECHNICAL,
+        fallback_reply=(
             "I identified this as a technical request. "
             "I can help with errors, login problems, or application issues."
-        )
-    }
+        ),
+    )
 
 
 def general_response(
-    _state: AgentState,
+    state: AgentState,
 ) -> dict[str, str]:
-    return {
-        "reply": (
+    return _build_knowledge_response(
+        state=state,
+        category=SupportIntent.GENERAL,
+        fallback_reply=(
             "I identified this as a general request. "
             "Please provide more details so I can assist you."
-        )
-    }
-
-'''classify_intent updates intent.
-billing_response updates reply.
-technical_response updates reply.
-general_response updates reply.'''
+        ),
+    )
