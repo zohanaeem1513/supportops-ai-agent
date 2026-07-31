@@ -1,10 +1,41 @@
 from fastapi.testclient import TestClient
 import re
 from app.main import app
-
+from uuid import UUID
 
 client = TestClient(app)
 
+
+@app.get("/test-unexpected-error")
+def raise_unexpected_error() -> None:
+    raise RuntimeError("private database password")
+
+
+def test_unexpected_error_returns_safe_response() -> None:
+    safe_client = TestClient(
+        app,
+        raise_server_exceptions=False,
+    )
+
+    # Send request first and store its response
+    response = safe_client.get(
+        "/test-unexpected-error"
+    )
+
+    # Now response can safely be used
+    request_id = response.headers.get("X-Request-ID")
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": (
+            "An unexpected server error occurred. "
+            "Please try again later."
+        )
+    }
+
+    assert "private database password" not in response.text
+    assert request_id is not None
+    UUID(request_id)
 
 def test_health_check() -> None:
     response = client.get("/health")
@@ -267,3 +298,27 @@ def test_chat_uses_previous_message_context() -> None:
 
     assert history_response.status_code == 200
     assert len(history_response.json()["messages"]) == 4      
+
+
+
+def test_health_response_includes_valid_request_id() -> None:
+    response = client.get("/health")
+
+    request_id = response.headers.get("X-Request-ID")
+
+    assert response.status_code == 200
+    assert request_id is not None
+
+    # Raises an error if request_id is not a valid UUID
+    UUID(request_id)    
+
+
+def test_each_request_gets_unique_request_id() -> None:
+    first_response = client.get("/health")
+    second_response = client.get("/health")
+
+    first_id = first_response.headers["X-Request-ID"]
+    second_id = second_response.headers["X-Request-ID"]
+
+    assert first_id != second_id    
+    
