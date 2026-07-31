@@ -9,3 +9,5 @@ class AgentState(TypedDict):
     intent: SupportIntent | None
     reply: str
     contextual_query: NotRequired[str]
+    intent_confidence: NotRequired[float]
+    is_out_of_domain: NotRequired[bool]

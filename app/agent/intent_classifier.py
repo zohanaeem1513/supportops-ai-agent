@@ -1,7 +1,7 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-
+from dataclasses import dataclass
 from app.models import SupportIntent
 
 
@@ -13,6 +13,9 @@ TRAINING_DATA: list[tuple[str, str]] = [
     ("Where can I download my invoice?", "billing"),
     ("How do I cancel my subscription?", "billing"),
     ("My credit card was declined", "billing"),
+    ("Why did my subscription renew?", "billing"),
+    ("I was billed after cancelling my plan", "billing"),
+    ("There is an unexpected recurring payment", "billing"),
 
     # Technical examples
     ("The application keeps crashing", "technical"),
@@ -45,7 +48,11 @@ TRAINING_DATA: list[tuple[str, str]] = [
     ("Escalate my issue to the support team", "ticket"),
     ("Connect me with a human support agent", "ticket"),
 ]
-
+@dataclass(frozen=True)
+class IntentPrediction:
+    intent: SupportIntent
+    confidence: float
+    is_out_of_domain: bool
 
 
 
@@ -57,26 +64,50 @@ class LocalIntentClassifier:
 
         self.model = Pipeline(
             [
-                ("vectorizer", TfidfVectorizer(ngram_range=(1, 2))),
+                ("tfidf", TfidfVectorizer()),
                 (
-                    "classifier",
-                    LogisticRegression(
-    max_iter=1000,
-    random_state=42,
-    class_weight="balanced",
+    "classifier",
+    LogisticRegression(
+        max_iter=1000,
+        class_weight="balanced",
+    ),
 ),
-                ),
             ]
         )
 
         self.model.fit(messages, labels)
 
-    def predict(self, message: str) -> SupportIntent:
+    def predict_with_confidence(
+        self,
+        message: str,
+    ) -> IntentPrediction:
         if not message.strip():
             raise ValueError("Message cannot be empty")
+        vectorizer = self.model.named_steps["tfidf"]
+        feature_vector = vectorizer.transform([message])
 
-        predicted_label = str(self.model.predict([message])[0])
-        return SupportIntent(predicted_label)
+        is_out_of_domain = feature_vector.nnz == 0
+
+        probabilities = self.model.predict_proba([message])[0]
+        highest_probability_index = int(probabilities.argmax())
+
+        predicted_label = str(
+            self.model.classes_[highest_probability_index]
+        )
+        confidence = float(
+            probabilities[highest_probability_index]
+        )
+
+        return IntentPrediction(
+          intent=SupportIntent(predicted_label),
+          confidence=confidence,
+          is_out_of_domain=is_out_of_domain,
+)
+
+    def predict(self, message: str) -> SupportIntent:
+        prediction = self.predict_with_confidence(message)
+        return prediction.intent
 
 
 intent_classifier = LocalIntentClassifier()
+    

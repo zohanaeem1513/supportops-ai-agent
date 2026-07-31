@@ -31,3 +31,19 @@ def test_intent_classifier(
 def test_intent_classifier_rejects_empty_message() -> None:
     with pytest.raises(ValueError, match="Message cannot be empty"):
         intent_classifier.predict("   ")
+
+
+def test_classifier_returns_confidence_score() -> None:
+    prediction = intent_classifier.predict_with_confidence(
+        "I need a refund"
+    )
+
+    assert prediction.intent == SupportIntent.BILLING
+    assert 0.0 <= prediction.confidence <= 1.0        
+
+def test_classifier_detects_out_of_domain_message() -> None:
+    prediction = intent_classifier.predict_with_confidence(
+        "purple banana spaceship"
+    )
+
+    assert prediction.is_out_of_domain is True    

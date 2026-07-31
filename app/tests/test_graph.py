@@ -1,6 +1,8 @@
 from app.agent.graph import support_graph
 from app.agent.state import AgentState
 from app.models import SupportIntent
+import asyncio
+
 
 
 def run_graph(message: str) -> AgentState:
@@ -44,3 +46,20 @@ def test_graph_creates_support_ticket() -> None:
     assert result["intent"] == SupportIntent.TICKET
     assert "Support ticket TKT-" in result["reply"]
     assert "Status: open" in result["reply"]    
+
+
+def test_graph_escalates_out_of_domain_message() -> None:
+    result = asyncio.run(
+        support_graph.ainvoke(
+            {
+                "message": "purple banana spaceship",
+                "session_id": "out-of-domain-test",
+                "intent": None,
+                "reply": "",
+            }
+        )
+    )
+
+    assert result["is_out_of_domain"] is True
+    assert "not confident" in result["reply"].lower()
+    assert "support agent" in result["reply"].lower()    

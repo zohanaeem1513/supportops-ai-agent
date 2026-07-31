@@ -1,0 +1,26 @@
+[
+  {"message": "I want my money back", "expected_intent": "billing"},
+  {"message": "Why was I billed twice", "expected_intent": "billing"},
+  {"message": "My invoice amount is incorrect", "expected_intent": "billing"},
+  {"message": "The payment on my card failed", "expected_intent": "billing"},
+  {"message": "I need help with a subscription charge", "expected_intent": "billing"},
+  
+
+  {"message": "I cannot sign in to my account", "expected_intent": "technical"},
+  {"message": "The application keeps crashing", "expected_intent": "technical"},
+  {"message": "My password reset link does not work", "expected_intent": "technical"},
+  {"message": "The website shows an error", "expected_intent": "technical"},
+  {"message": "I cannot connect to the service", "expected_intent": "technical"},
+
+  {"message": "Please open a support ticket", "expected_intent": "ticket"},
+  {"message": "I want to report this issue", "expected_intent": "ticket"},
+  {"message": "Create a case for my problem", "expected_intent": "ticket"},
+  {"message": "Give me a ticket number", "expected_intent": "ticket"},
+  {"message": "I need to track my support request", "expected_intent": "ticket"},
+
+  {"message": "What services do you provide", "expected_intent": "general"},
+  {"message": "How can your company help me", "expected_intent": "general"},
+  {"message": "Tell me about the company", "expected_intent": "general"},
+  {"message": "What are your business hours", "expected_intent": "general"},
+  {"message": "Where can I find more information", "expected_intent": "general"}
+]

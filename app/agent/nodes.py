@@ -8,7 +8,7 @@ from app.agent.sqlite_memory import conversation_memory
 
 def classify_intent(
     state: AgentState,
-) -> dict[str, SupportIntent | str]:
+) -> dict[str, SupportIntent | str | float | bool]:
     history = conversation_memory.get_messages(
         state["session_id"]
     )
@@ -18,14 +18,16 @@ def classify_intent(
         history=history,
     )
 
-    predicted_intent = intent_classifier.predict(
-        contextual_query
-    )
+    prediction = intent_classifier.predict_with_confidence(
+    contextual_query
+)
 
     return {
-        "intent": predicted_intent,
-        "contextual_query": contextual_query,
-    }
+    "intent": prediction.intent,
+    "intent_confidence": prediction.confidence,
+    "contextual_query": contextual_query,
+    "is_out_of_domain": prediction.is_out_of_domain,
+}
 
 
 def _build_knowledge_response(
@@ -108,5 +110,16 @@ def ticket_response(
             f"Support ticket {ticket.ticket_id} was created. "
             f"Priority: {ticket.priority.value}. "
             f"Status: {ticket.status.value}."
+        )
+    }
+
+
+def escalation_response(
+    state: AgentState,
+) -> dict[str, str]:
+    return {
+        "reply": (
+            "I’m not confident that I understood your request. "
+            "Please rephrase it with more details or contact a support agent."
         )
     }
